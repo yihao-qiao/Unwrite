@@ -1,0 +1,50 @@
+/* Self-hosted fonts; the page loads nothing from external font services.
+   Text matches the slides: Iowan Old Style where the system has it (macOS, iOS). Iowan is a
+   commercial Bitstream font and cannot be served, so other systems get Charis SIL (OFL),
+   the closest open match. Code uses Latin Modern Mono; math uses MathJax's New Computer Modern (same Computer Modern
+   design as the slides' Latin Modern Math; MathJax 4.1.3's Latin Modern font misplaces accents). */
+
+@font-face {
+  font-family: 'Charis SIL Web';
+  src: url('../fonts/CharisSIL-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Charis SIL Web';
+  src: url('../fonts/CharisSIL-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Charis SIL Web';
+  src: url('../fonts/CharisSIL-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Charis SIL Web';
+  src: url('../fonts/CharisSIL-BoldItalic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LM Mono Web';
+  src: url('../fonts/LMMono10-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-text: 'Iowan Old Style', 'Charis SIL Web', serif;
+  --font-mono: 'LM Mono Web', ui-monospace, monospace;
+}

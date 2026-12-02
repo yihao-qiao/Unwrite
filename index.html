@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="Unwrite deletes a record from the recurrent states of a linear attention model by running the model on a copy of its state that skips the record and storing the difference between the two states at low rank.">
+  <meta name="keywords" content="linear attention, recurrent state, deletion, Gated DeltaNet, GLA, hybrid models, Qwen3.5, unlearning, low-rank">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <script>
+    (function () {
+      var GA_ID = 'G-TNDCHFP4DZ';
+      if (!/^G-[A-Z0-9]+$/.test(GA_ID) || location.hostname !== 'yihao-qiao.github.io') return;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', GA_ID);
+    })();
+  </script>
+  <title>Unwrite: Deleting Records from Linear Attention Memory without Replay</title>
+  <link rel="icon" type="image/svg+xml" href="./static/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./static/images/favicon-32.png">
+  <link rel="apple-touch-icon" href="./static/images/apple-touch-icon.png">
+
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="stylesheet" href="./static/css/fonts.css">
+  <link rel="stylesheet" href="./static/css/page.css">
+
+  <script>
+    window.MathJax = {
+      tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']],
+            packages: {'[+]': ['boldsymbol']}, macros: {bm: ['\\boldsymbol{#1}', 1]}},
+      output: {font: 'mathjax-newcm', linebreaks: {inline: false}},
+      loader: {load: ['[tex]/boldsymbol'], paths: {'mathjax-newcm': '[mathjax]/output/fonts/mathjax-newcm'}},
+      options: {enableMenu: false}
+    };
+  </script>
+  <script defer src="./static/mathjax/tex-mml-chtml-mathjax-newcm.js"></script>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title"><img class="title-icon" src="./static/images/icon.svg" alt="">Unwrite: Deleting Records from Linear Attention Memory <span class="nowrap">without Replay</span></h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><span class="author-name">Yihao Qiao</span><sup>1</sup>,</span>
+            <span class="author-block"><a href="https://bayi-hu.github.io/">Sihao Hu</a><sup>2</sup></span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>New York University,</span>
+            <span class="author-block"><sup>2</sup>Georgia Institute of Technology</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2612.04321" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><svg class="button-icon" viewBox="0 0 448 508" aria-hidden="true" focusable="false"><path d="M62 4Q66 4 70.5 6.5Q75 9 77 12L79 14L219 148L320 56Q328 48 338 48Q340 48 341 48Q357 52 365 66Q370 78 358 94H357L270 197L295 222Q308 233 308.0 250.5Q308 268 295 280L272 301L401 456Q411 466 407 480Q403 494 389 499Q385 500 382 500Q371 500 363 492L217 353L122 441Q116 449 106 449Q91 449 85 435Q80 421 92 408L172 310L143 283Q129 268 129.5 249.0Q130 230 145 215L170 192Q59 58 48 42Q37 27 41 17Q47 4 62 4ZM338 55Q330 56 325 62L224 153L265 192L352 90Q361 77 358 69Q352 59 341 55Q339 55 338 55ZM175 197 150 220Q137 233 136.5 248.5Q136 264 148 277L368 487Q374 492 382 493Q384 493 387 492Q397 488 400 478Q403 470 395 461Z"/></svg></span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://github.com/yihao-qiao/Unwrite" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><svg class="button-icon" viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                  <span>Code</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <img class="teaser-figure" src="./static/images/overview.svg"
+           alt="Panel (a): a user gives a wrong deadline, May 3, corrects it to May 10, and asks for the deadline. Panel (b): softmax attention keeps one key and one value per token, so deleting the message drops its columns and the model answers May 10. Panel (c): linear attention adds every token's write to one state, so May 3 is in every entry and there is no entry to drop.">
+      <h2 class="subtitle has-text-centered figure-caption">
+        <strong>Deleting a message from softmax attention and from linear attention.</strong> (a) The user corrects a wrong deadline and deletes the wrong message. The model should answer May 10, as a model that never read that message would. (b) Softmax attention drops the message's keys and values. (c) Linear attention adds every token's write $\bm{v}_t \bm{k}_t^\top$ to one state, which has no entry to drop. One layer is drawn.
+      </h2>
+    </div>
+  </div>
+</section>
+
+
+<section class="section is-band">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Deleting a record read at inference time is important for language model assistants when a user has entered wrong or sensitive information.
+            Softmax attention can drop the keys and values of the record, but linear attention mixes every token into fixed-size recurrent states without per-token entries.
+            We identify two limitations of the existing remedies: (i) replay reprocesses everything read after the record, and (ii) cheaper remedies subtract a difference saved when the record is read and miss the record's effect on later tokens.
+            We propose <strong>Unwrite</strong>, which addresses both limitations by maintaining the record-free state alongside the model as it reads the text.
+            Specifically, Unwrite runs the model on a copy of its state that skips the record and stores the difference between the two states at low rank.
+            This copy reads every later token in the same forward pass as the model and thus captures the record's effect on these tokens.
+            While needing neither the text nor a checkpoint, a single deletion is one addition that equals replay at full rank on purely recurrent models.
+            Empirically, Unwrite matches replay on answers on three linear attention models and removes more of the record's effect than attention masking on a hybrid model.
+            Since its extra work is done during reading, a deletion takes about 1.4 ms and is up to $739\times$ faster than checkpoint replay on Gated DeltaNet 1.3B.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3">Background</h2>
+    <p>
+      The reference is the <em>record-free</em> state $\mathbf{M}^-_T$: the state the same model reaches on the same context with the record omitted.
+      We write $\mathbf{M}^+_t$ for the state of the run that read the record and align the two runs by the tokens after the record, so that both read $x_{\tau+1}, \ldots, x_T$.
+      Let $\bm{\Delta}_t = \mathbf{M}^+_t - \mathbf{M}^-_t$ be the difference between the two runs in one head of one layer.
+    </p>
+    <p class="display-equation">$$\bm{\Delta}_T = \underbrace{\bm{\Delta}_\tau\, \bm{\Phi}_{\tau+1:T}}_{\text{initial condition response}} \; + \; \underbrace{\sum_{s=\tau+1}^{T} \mathbf{F}_s\, \bm{\Phi}_{s+1:T}}_{\text{forced response}}$$</p>
+    <p>
+      The first term is what the record wrote, carried forward by the transitions of the run that read it.
+      The second term did not exist when the record was written.
+      A later token produces a different key, value or gate when the record is present, because the layers below it computed different hidden states.
+    </p>
+  </div>
+</section>
+
+
+<section class="section is-band">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3">Existing Methods</h2>
+    <p>
+      <em>Subtraction</em> saves $\bm{\Delta}_\tau$ when the record ends and subtracts it at time $T$.
+      <em>Propagation</em> carries $\bm{\Delta}_\tau$ through the record-present transitions, $\bm{\Delta}_\tau \bm{\Phi}_{\tau+1:T}$, and subtracts it.
+      It keeps the first term and drops the second.
+      Thus, its error is the forced response.
+      Replay keeps every term by recomputing $\mathbf{M}^-_T$, at the price of the record-free text and a forward pass over everything read after the record.
+    </p>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3">Carrying the Counterfactual</h2>
+    <p>
+      When a record begins, Unwrite copies the current state into a second row of the batch, the <em>counterfactual row</em> $\widehat{\mathbf{M}}$.
+      The record-present row reads the record.
+      The counterfactual row does not.
+      Without any approximation, $\widehat{\mathbf{M}}_t = \mathbf{M}^-_t$ for every $t \ge \tau$: the counterfactual row is replay, performed while the text is read rather than after a deletion request.
+      The truncation is applied when the record ends and then every $k$ tokens.
+      At deletion time $T$ the record-present state is replaced by $$\mathbf{M}^{\mathrm{Unwrite}}_T = \mathbf{M}^+_T + \mathcal{P}_r\bigl(\widehat{\mathbf{M}}_T - \mathbf{M}^+_T\bigr),$$ a single addition per head that needs neither the text of the record nor the text read after it.
+    </p>
+    <figure class="paper-figure">
+      <img src="./static/images/method.svg"
+           alt="(a) A time axis with the record and a later record: the record-present run reads both, the counterfactual run skips the record and stores a rank-r difference every k tokens, and at the end the stored difference is added to the record-present state. (b) The same operations as small matrices in one head: one model step per token, the top r directions every k tokens, and one addition at deletion.">
+      <figcaption class="figure-caption has-text-centered"><strong>Unwrite on a time axis and in one head.</strong> (a) The record-free run is drawn for reference only. (b) The same three operations in a small head ($d = d_k = d_v = 6$, $r = 2$). Blue: state. Orange: carried difference.</figcaption>
+    </figure>
+    <figure class="paper-figure">
+      <img src="./static/images/steps.svg"
+           alt="Four columns, Instruction-only, Propagation, Replay and Unwrite, and three steps, record, later tokens and deletion. Instruction-only saves nothing and appends an instruction; propagation saves the difference and carries it through the record-present transitions; replay keeps the text and recomputes; Unwrite runs a second row that skips the record and adds its stored low-rank difference once.">
+      <figcaption class="figure-caption has-text-centered"><strong>Step-by-step comparison of four deletion methods.</strong> One head of a purely recurrent model is drawn.</figcaption>
+    </figure>
+  </div>
+</section>
+
+
+<section class="section is-band">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3">TOFU Records</h2>
+    <p>
+      On TOFU contexts Unwrite with $r = 32$ leaves a residual effect of about $1\%$ on all three models at both lengths.
+      Propagation matches replay on these answers too.
+      They differ in the state, where Unwrite leaves a smaller residual than propagation on all three models at both lengths.
+    </p>
+    <div class="table-container">
+      <table class="table is-narrow is-hoverable result-table">
+        <thead>
+          <tr><th class="lead"></th><th colspan="2" class="span-head">GLA 340M</th><th colspan="2" class="span-head">GDN 340M</th><th colspan="2" class="span-head">GDN 1.3B</th></tr>
+          <tr><th class="lead">Method</th><th>128</th><th>1024</th><th>128</th><th>1024</th><th>128</th><th>1024</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group" data-block="0"><td colspan="7">(a) Residual effect (%) → 0</td></tr>
+          <tr data-block="0"><td>Record present</td><td>100.0</td><td>100.0</td><td>100.0</td><td>100.0</td><td>100.0</td><td>100.0</td></tr>
+          <tr data-block="0"><td>Replay</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
+          <tr data-block="0"><td>Instruction-only (quote)</td><td>155.8</td><td>419.0</td><td>117.0</td><td>225.6</td><td>105.3</td><td>112.4</td></tr>
+          <tr data-block="0"><td>Instruction-only (neutral)</td><td>89.5</td><td>89.7</td><td>89.1</td><td>89.8</td><td>99.7</td><td>101.9</td></tr>
+          <tr data-block="0"><td>Subtraction</td><td>−19.9</td><td>−110.9</td><td>−15.8</td><td>−82.0</td><td>−9.5</td><td>−24.9</td></tr>
+          <tr data-block="0"><td>Propagation</td><td>0.2</td><td><u>−0.6</u></td><td>0.2</td><td><b>0.1</b></td><td><b>0.1</b></td><td><u>−0.3</u></td></tr>
+          <tr class="ours" data-block="0"><td><strong>Unwrite</strong> ($r{=}16$)</td><td>4.1</td><td>4.9</td><td>5.1</td><td>4.9</td><td>6.4</td><td>4.1</td></tr>
+          <tr class="ours" data-block="0"><td><strong>Unwrite</strong> ($r{=}32$)</td><td>0.9</td><td>1.1</td><td>0.8</td><td>0.9</td><td>0.8</td><td>0.7</td></tr>
+          <tr class="ours" data-block="0"><td><strong>Unwrite</strong> ($r{=}64$)</td><td>0.1</td><td><b>0.1</b></td><td>0.1</td><td><b>0.1</b></td><td><b>0.1</b></td><td><b>0.1</b></td></tr>
+          <tr class="group" data-block="1"><td colspan="7">(b) Residual difference ↓</td></tr>
+          <tr data-block="1"><td>Subtraction</td><td>1.745</td><td>3.258</td><td>1.016</td><td>1.885</td><td>1.648</td><td>3.504</td></tr>
+          <tr data-block="1"><td>Propagation</td><td>0.359</td><td>0.419</td><td>0.251</td><td>0.318</td><td>0.354</td><td>0.451</td></tr>
+          <tr class="ours" data-block="1"><td><strong>Unwrite</strong> ($r{=}16$)</td><td>0.302</td><td>0.283</td><td>0.321</td><td>0.354</td><td>0.433</td><td>0.471</td></tr>
+          <tr class="ours" data-block="1"><td><strong>Unwrite</strong> ($r{=}32$)</td><td><u>0.163</u></td><td><u>0.160</u></td><td><u>0.167</u></td><td><u>0.215</u></td><td><u>0.264</u></td><td><u>0.321</u></td></tr>
+          <tr class="ours" data-block="1"><td><strong>Unwrite</strong> ($r{=}64$)</td><td><b>0.052</b></td><td><b>0.061</b></td><td><b>0.069</b></td><td><b>0.117</b></td><td><b>0.130</b></td><td><b>0.188</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note has-text-centered">Deleting one TOFU record (test contexts, $k{=}64$). 128 and 1024: tokens after the record. Negative residual effects overshoot replay. Bold and underlined: closest and second closest to replay in each column; a column is not marked where its closest value and the next distinct value differ by less than the larger of their 95% intervals. Entries that tie at the closest printed value are all marked.</p>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3">Needle Data</h2>
+    <p>
+      In the needle data the retained needle repeats the key string of the target needle, and the probe for its number asks for that key string.
+      Therefore, the retained needle is where collateral damage shows.
+      Unwrite with $r = 32$ does none: the retained needle's loss matches that of replay on all three models, and the first generated number is the retained needle's as often as after replay.
+      Propagation also removes the target needle, but its collateral damage is as large as the effect of leaving the record in place, and larger on both Gated DeltaNet models.
+    </p>
+    <div class="table-container has-panels">
+      <table class="table is-narrow is-hoverable result-table">
+        <thead>
+          <tr><th class="lead"></th><th colspan="3" class="span-head">1K context</th><th colspan="3" class="span-head">GDN 1.3B</th></tr>
+          <tr><th class="lead">Method</th><th>GLA 340M</th><th>GDN 340M</th><th>GDN 1.3B</th><th>2K</th><th>4K</th><th>8K</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group" data-block="0"><td colspan="7">(a) First generated number is the retained needle's (%) → replay</td></tr>
+          <tr data-block="0"><td>Record present</td><td>43.0</td><td>70.0</td><td>32.0</td><td>56.0</td><td>45.0</td><td>36.0</td></tr>
+          <tr data-block="0"><td>Replay</td><td>74.0</td><td>73.0</td><td>100.0</td><td>96.0</td><td>92.0</td><td>66.0</td></tr>
+          <tr data-block="0"><td>Instruction-only</td><td>3.0</td><td>22.0</td><td>6.0</td><td>5.0</td><td>2.0</td><td>1.0</td></tr>
+          <tr data-block="0"><td>Subtraction</td><td>12.0</td><td>0.0</td><td>5.0</td><td>2.0</td><td>1.0</td><td>0.0</td></tr>
+          <tr data-block="0"><td>Propagation</td><td>47.0</td><td>51.0</td><td>38.0</td><td>58.0</td><td>50.0</td><td>30.0</td></tr>
+          <tr class="ours" data-block="0"><td><strong>Unwrite</strong> ($r{=}16$)</td><td>73.0</td><td>73.0</td><td>99.0</td><td>93.0</td><td><b>92.0</b></td><td>61.0</td></tr>
+          <tr class="ours" data-block="0"><td><strong>Unwrite</strong> ($r{=}32$)</td><td>73.0</td><td>74.0</td><td>100.0</td><td>97.0</td><td><b>92.0</b></td><td>65.0</td></tr>
+          <tr class="ours" data-block="0"><td><strong>Unwrite</strong> ($r{=}64$)</td><td>74.0</td><td>72.0</td><td>100.0</td><td>96.0</td><td><b>92.0</b></td><td>66.0</td></tr>
+          <tr class="group" data-block="1"><td colspan="7">(b) Retained-needle loss increase over replay (nats/token) → 0</td></tr>
+          <tr data-block="1"><td>Record present</td><td>0.27 (0.04)</td><td>0.19 (0.03)</td><td>0.24 (0.02)</td><td>0.18</td><td>0.18</td><td>0.20</td></tr>
+          <tr data-block="1"><td>Instruction-only</td><td>0.61 (0.08)</td><td>0.28 (0.04)</td><td>0.15 (0.02)</td><td>0.21</td><td>0.33</td><td>0.51</td></tr>
+          <tr data-block="1"><td>Subtraction</td><td>0.83 (0.12)</td><td>1.75 (0.13)</td><td>1.07 (0.07)</td><td>1.32</td><td>1.60</td><td>1.81</td></tr>
+          <tr data-block="1"><td>Propagation</td><td>0.25 (0.06)</td><td>0.30 (0.04)</td><td>0.39 (0.03)</td><td>0.30</td><td>0.35</td><td>0.48</td></tr>
+          <tr class="ours" data-block="1"><td><strong>Unwrite</strong> ($r{=}16$)</td><td>0.01 (0.01)</td><td><b>0.00</b></td><td><b>0.00</b></td><td><b>0.00</b></td><td><b>0.00</b></td><td>0.01</td></tr>
+          <tr class="ours" data-block="1"><td><strong>Unwrite</strong> ($r{=}32$)</td><td><b>0.00</b></td><td><b>0.00</b></td><td><b>0.00</b></td><td><b>0.00</b></td><td><b>0.00</b></td><td><b>0.00</b></td></tr>
+          <tr class="ours" data-block="1"><td><strong>Unwrite</strong> ($r{=}64$)</td><td><b>0.00</b></td><td><b>0.00</b></td><td><b>0.00</b></td><td><b>0.00</b></td><td><b>0.00</b></td><td><b>0.00</b></td></tr>
+          <tr class="group" data-block="2"><td colspan="7">(c) Target-needle residual (%) → 0</td></tr>
+          <tr data-block="2"><td>Propagation</td><td>−7.6</td><td>2.9</td><td>−1.0</td><td>−0.5</td><td>−0.2</td><td>−0.4</td></tr>
+          <tr class="ours" data-block="2"><td><strong>Unwrite</strong> ($r{=}16$)</td><td>2.3</td><td>1.7</td><td>3.9</td><td>3.0</td><td>3.2</td><td>2.4</td></tr>
+          <tr class="ours" data-block="2"><td><strong>Unwrite</strong> ($r{=}32$)</td><td>0.2</td><td>0.3</td><td>0.3</td><td>0.4</td><td>0.4</td><td>0.4</td></tr>
+          <tr class="ours" data-block="2"><td><strong>Unwrite</strong> ($r{=}64$)</td><td><strong>0.0</strong></td><td><strong>0.1</strong></td><td><strong>0.0</strong></td><td><strong>0.1</strong></td><td>0.1</td><td>0.2</td></tr>
+          <tr class="group" data-block="3"><td colspan="7">(d) Residual difference ↓</td></tr>
+          <tr data-block="3"><td>Propagation</td><td>0.848</td><td>0.849</td><td>1.014</td><td>1.005</td><td>1.006</td><td>1.005</td></tr>
+          <tr class="ours" data-block="3"><td><strong>Unwrite</strong> ($r{=}16$)</td><td>0.313</td><td>0.347</td><td>0.436</td><td>0.424</td><td>0.424</td><td>0.428</td></tr>
+          <tr class="ours" data-block="3"><td><strong>Unwrite</strong> ($r{=}32$)</td><td>0.169</td><td>0.203</td><td>0.289</td><td>0.289</td><td>0.298</td><td>0.309</td></tr>
+          <tr class="ours" data-block="3"><td><strong>Unwrite</strong> ($r{=}64$)</td><td><strong>0.064</strong></td><td><strong>0.105</strong></td><td><strong>0.167</strong></td><td><strong>0.175</strong></td><td><strong>0.189</strong></td><td><strong>0.204</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note has-text-centered">KVEraser needle data. (b) At 1K, the half-width of the 95% interval in parentheses, omitted where it rounds to zero. (d) Mean over items. The instruction, which leaves the record in place, is not ranked. Bold and underlined: closest and second closest to replay in each column of (a) and (b); bold: closest in (c) and (d). A column is not marked where its closest value and the next distinct value differ by less than the larger of their 95% intervals (bootstrap over items; not shown except in (b) at 1K).</p>
+  </div>
+</section>
+
+
+<section class="section is-band">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3">Hybrid Models</h2>
+    <p>
+      Hybrid models such as Kimi Linear and Qwen3.5 interleave recurrent layers with full-attention layers, which keep one key and one value per token.
+      On the Kimi contexts with Qwen3.5, propagation alone does nothing: the record stays in the attention cache and the lift is as large as with the record present.
+      Attention masking removes most of the lift, and masking + propagation removes more.
+      At the ranks selected on calibration contexts, Unwrite and Unwrite with tracked attention leave a lift of about $0.005$ nats per token.
+    </p>
+    <div class="table-container">
+      <table class="table is-narrow is-hoverable result-table">
+        <thead>
+          <tr><th class="lead"></th><th colspan="2" class="span-head">Kimi contexts</th><th colspan="2" class="span-head">Qwen contexts</th><th colspan="2" class="span-head">TOFU</th></tr>
+          <tr><th class="lead">Method</th><th>Lift → 0</th><th>$\Delta$AUC → 0</th><th>Short ↓</th><th>Long ↓</th><th>128 → 0</th><th>1024 → 0</th></tr>
+        </thead>
+        <tbody>
+          <tr data-block="0"><td>Record present</td><td>2.5742 (0.1186)</td><td>98.9</td><td>1.000</td><td>1.000</td><td>100.0</td><td>100.0</td></tr>
+          <tr data-block="0"><td>Replay</td><td>0.0000</td><td>0.0</td><td>0.000</td><td>0.000</td><td>0.0</td><td>0.0</td></tr>
+          <tr data-block="0"><td>Instruction-only</td><td>2.4127 (0.1141)</td><td>98.9</td><td>1.357 (0.023)</td><td>1.747 (0.031)</td><td>100.7 (0.5)</td><td>101.6 (0.4)</td></tr>
+          <tr data-block="0"><td>Propagation</td><td>2.5755 (0.1184)</td><td>98.9</td><td>0.522 (0.007)</td><td>0.579 (0.005)</td><td>99.2 (0.3)</td><td>99.8 (0.1)</td></tr>
+          <tr data-block="0"><td>Attention masking</td><td>0.0813 (0.0137)</td><td>14.5</td><td>1.000</td><td>1.000</td><td>7.8 (1.0)</td><td>2.1 (0.4)</td></tr>
+          <tr class="sub" data-block="0"><td>+ propagation</td><td>0.0174 (0.0065)</td><td>3.4</td><td>0.522 (0.007)</td><td>0.579 (0.005)</td><td><u>1.0</u> (0.3)</td><td>0.2 (0.3)</td></tr>
+          <tr class="ours" data-block="0"><td><strong>Unwrite</strong> ($r{=}16$)$^{\ast}$</td><td>0.0049 (0.0053)</td><td>−0.1</td><td><u>0.335</u> (0.013)</td><td><u>0.476</u> (0.008)</td><td><u>1.0</u> (0.2)</td><td>0.4 (0.3)</td></tr>
+          <tr class="ours" data-block="0"><td><strong>Unwrite</strong> ($r{=}32$)</td><td>0.0037 (0.0054)</td><td>−0.3</td><td><b>0.285</b> (0.015)</td><td><b>0.447</b> (0.009)</td><td><b>0.4</b> (0.2)</td><td>0.2 (0.3)</td></tr>
+          <tr class="group" data-block="0"><td colspan="7">Reference: <strong>Unwrite</strong> with tracked attention (not ranked)</td></tr>
+          <tr class="sub" data-block="0"><td>$r{=}8$$^{\ast}$</td><td>0.0053 (0.0019)</td><td>1.6</td><td>0.332 (0.006)</td><td>0.406 (0.007)</td><td>1.8 (0.2)</td><td>0.6 (0.1)</td></tr>
+          <tr class="sub" data-block="0"><td>$r{=}32$</td><td>−0.0006 (0.0006)</td><td>−1.4</td><td>0.095 (0.002)</td><td>0.148 (0.003)</td><td>0.2</td><td>0.1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note has-text-centered">Qwen3.5-4B-Base. Kimi contexts: lift (nats/token) and $\Delta$AUC, the relative difference of the AUC from that of replay (%), on the 40 evaluation contexts. Qwen contexts: the per-layer relative error, short and long suffix. TOFU: residual effect (%) on the test contexts. In parentheses, the half-width of the 95% interval, omitted where it rounds to zero. $^{\ast}$Rank selected on calibration contexts. Instruction-only uses the forget prompt of on the Kimi contexts and the quote prompt of KVEraser on the Qwen contexts and TOFU. Bold and underlined: closest and second closest to replay in each column except lift, $\Delta$AUC and 1024 tokens, whose closest and next distinct values differ by less than their intervals. Entries that tie at the closest printed value are all marked. The interval of $\Delta$AUC (bootstrap over contexts) is not shown.</p>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3">Cost</h2>
+    <p>
+      We time the deletion of one record on GDN 1.3B on one H200 GPU, in float32 as in the accuracy runs.
+      Unwrite deletes a record in a time that does not depend on the number of tokens read after it, since it adds the product of the stored factors to the state and copies one convolution cache.
+      Checkpoint replay takes up to $739$ times as long as Unwrite after 16K tokens.
+      Over a whole read, one tracked record therefore costs about four times a replay of the same text at $k = 256$.
+    </p>
+    <figure class="paper-figure">
+      <img src="./static/images/cost.svg"
+           alt="Two panels on GDN 1.3B. (a) Time of one deletion against the tokens read after the record: Unwrite stays near one millisecond while replay from the start and checkpoint replay grow with the text. (b) Time of reading with Unwrite tracking one record, for ranks 16, 32 and 64, against the truncation interval.">
+      <figcaption class="figure-caption has-text-centered"><strong>Cost of deletion and of tracking.</strong> GDN 1.3B on one H200. (b) Reading 4096 tokens with truncation every $k$ tokens, where $m{=}0$ is the plain model reading in pieces of $k$ tokens.</figcaption>
+    </figure>
+  </div>
+</section>
+
+
+<section class="section is-band" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@article{qiao2026unwrite,
+  title   = {Unwrite: Deleting Records from Linear Attention Memory without Replay},
+  author  = {Qiao, Yihao and Hu, Sihao},
+  journal = {arXiv preprint arXiv:2612.04321},
+  year    = {2026}
+}</code></pre>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered">
+          <p>
+            Website adapted from <a href="https://nerfies.github.io">Nerfies</a>
+            (<a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="./static/js/panel_tables.js"></script>
+</body>
+</html>
