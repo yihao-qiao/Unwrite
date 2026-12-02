@@ -1,6 +1,6 @@
-# Unwrite: Deleting Records from Linear Attention Memory without Replay
+# <img src="assets/logo.svg" height="32" alt=""> Unwrite: Deleting Records from Linear Attention Memory without Replay
 
-[![Project Page](https://img.shields.io/badge/-Project%20Page-lightgrey?style=social)](https://yihao-qiao.github.io/Unwrite/)
+[![Project Page](https://img.shields.io/badge/-Project%20Page-lightgrey?style=social&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwwKSBzY2FsZSgxLjApIiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMzMzMiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxjaXJjbGUgY3g9IjgiIGN5PSI4IiByPSI2LjYiLz48ZWxsaXBzZSBjeD0iOCIgY3k9IjgiIHJ4PSIyLjkiIHJ5PSI2LjYiLz48cGF0aCBkPSJNMS40IDhIMTQuNk0yLjYgNC42SDEzLjRNMi42IDExLjRIMTMuNCIvPjwvZz48L3N2Zz4%3D)](https://yihao-qiao.github.io/Unwrite/)
 
 This is the implementation of Unwrite and of the experiments listed in `docs/reproducing.md`. Unwrite keeps, for each
 record that may later be deleted, a second row of the batch that never read the record, advances it with the model's
