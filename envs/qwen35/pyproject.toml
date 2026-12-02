@@ -1,0 +1,27 @@
+# Qwen3.5-4B, Qwen3.5-4B-Base, Qwen3.5-9B-Base (PyTorch recurrence and convolution of transformers) and the KVEraser
+# editors. The runs used torch 2.11.0 (CUDA 13.0 build), transformers 5.12.1 and peft 0.18.1. The CPU checks of
+# unwrite/check_hybrid_*.py pass with these three on Python 3.12. The other packages are pinned at the versions of
+# the environment of the runs.
+[project]
+name = "unwrite-env-qwen35"
+version = "0.1.0"
+description = "Environment for the Qwen3.5 hybrid models of Unwrite"
+requires-python = ">=3.10"
+dependencies = [
+  "torch==2.11.0",
+  "transformers==5.12.1",
+  "peft==0.18.1",
+  "safetensors==0.7.0",
+  "numpy==2.2.6",
+  "scipy==1.15.3",
+  "rouge-score==0.1.2",
+  "omegaconf==2.4.0",
+  "tqdm==4.68.4",
+  "datasets==4.5.0",
+  "pyarrow==25.0.0",
+  "huggingface-hub==1.33.0",
+  "tokenizers==0.22.2",
+]
+
+[tool.uv]
+package = false

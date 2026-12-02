@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+._*
+/data/
+/results/
+/tables/
+/figures/
+/third_party/open-unlearning/
+/delta-attention-record-omission/
+/runs/multi_record/
+*.zip

@@ -1,0 +1,25 @@
+# GLA 340M, GDN 340M and GDN 1.3B through flash-linear-attention, the manifest builders and the table scripts.
+# The runs used torch 2.11.0 (CUDA 13.0 build), transformers 4.57.6 and flash-linear-attention 0.5.2; the other
+# packages, which OpenUnlearning's metric code and the scripts import, are pinned at the versions of that environment.
+[project]
+name = "unwrite-env-linear"
+version = "0.1.0"
+description = "Environment for the recurrent models of Unwrite"
+requires-python = ">=3.10"
+dependencies = [
+  "torch==2.11.0",
+  "transformers==4.57.6",
+  "flash-linear-attention==0.5.2",
+  "numpy==2.2.6",
+  "scipy==1.15.3",
+  "rouge-score==0.1.2",
+  "omegaconf==2.4.0",
+  "tqdm==4.68.4",
+  "datasets==4.5.0",
+  "pyarrow==25.0.0",
+  "huggingface-hub==0.36.2",
+  "tokenizers==0.22.2",
+]
+
+[tool.uv]
+package = false

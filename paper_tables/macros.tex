@@ -1,0 +1,24 @@
+% Packages and macros the generated tables use, as in the paper's preamble. \input this file in the preamble of a
+% document that includes the files written to tables/.
+\usepackage{amsmath, amssymb, bm}
+\usepackage{xcolor}
+\usepackage{xspace}
+\usepackage{booktabs}
+\usepackage{nicematrix}
+\usepackage[most]{tcolorbox}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\definecolor{tableheader}{HTML}{F2F2F2}
+\definecolor{tablesection}{HTML}{F5F5F5}
+\definecolor{ourrow}{HTML}{E8E8FF}
+
+\newcommand{\best}[1]{{\bfseries\boldmath #1}}
+\newcommand{\second}[1]{\underline{#1}}
+\newcommand{\tablestyle}{\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}\renewcommand{\arraystretch}{1.16}}
+
+\newcommand{\Unwrite}{Unwrite\xspace}
+\newcommand{\UnwriteTab}{\textbf{Unwrite}}
+\newcommand{\dirup}{\ensuremath{\uparrow}}
+\newcommand{\dirdown}{\ensuremath{\downarrow}}
+\newcommand{\dirzero}{\ensuremath{\to 0}}
+\newcommand{\dirreplay}{\ensuremath{\to}\,replay}
