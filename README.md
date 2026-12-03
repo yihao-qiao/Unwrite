@@ -1,5 +1,6 @@
 # <img src="assets/logo.svg" height="32" alt=""> Unwrite: Deleting Records from Linear Attention Memory without Replay
 
+[![arXiv](https://img.shields.io/badge/-arXiv%202612.04321-lightgrey?style=social&logo=arxiv)](https://arxiv.org/abs/2612.04321)
 [![Project Page](https://img.shields.io/badge/-Project%20Page-lightgrey?style=social&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwwKSBzY2FsZSgxLjApIiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMzMzMiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxjaXJjbGUgY3g9IjgiIGN5PSI4IiByPSI2LjYiLz48ZWxsaXBzZSBjeD0iOCIgY3k9IjgiIHJ4PSIyLjkiIHJ5PSI2LjYiLz48cGF0aCBkPSJNMS40IDhIMTQuNk0yLjYgNC42SDEzLjRNMi42IDExLjRIMTMuNCIvPjwvZz48L3N2Zz4%3D)](https://yihao-qiao.github.io/Unwrite/)
 
 This is the implementation of Unwrite and of the experiments listed in `docs/reproducing.md`. Unwrite keeps, for each
@@ -57,7 +58,7 @@ the paper to the code.
 @article{qiao2026unwrite,
   title   = {Unwrite: Deleting Records from Linear Attention Memory without Replay},
   author  = {Qiao, Yihao and Hu, Sihao},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.04321},
   year    = {2026}
 }
 ```
